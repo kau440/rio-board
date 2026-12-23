@@ -54,6 +54,9 @@
     .bar > div { height: 100%; background: linear-gradient(90deg, var(--grass), #7ad957); border-radius: 12px; transition: width .6s; }
     .count { font-size: 20px; font-weight: 700; margin-top: 6px; text-align: center; }
     .note { font-size: 16px; color: #8a93b8; margin-top: 10px; }
+    .reward { font-size: 22px; font-weight: 800; text-align: center; background: #fff4da;
+              border-radius: 16px; padding: 10px 12px; margin-top: 12px; }
+    .reward small { display: block; font-size: 17px; font-weight: 600; color: #8a6a20; }
     .preview { background: var(--rose); color: #fff; font-weight: 800; text-align: center; border-radius: 14px; padding: 6px; margin-bottom: 12px; }
     .party { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
              font-size: 120px; pointer-events: none; animation: pop 1.4s ease-out forwards; }
@@ -132,6 +135,10 @@
         }
         if (t.done) {
           h += '<div class="well-done">🌟 Done! Great work! 🌟</div>';
+          if (b.reward && b.reward.earnedToday) {
+            h += '<div class="reward">🎮 You earned ' + b.reward.earnedToday + ' minutes of screen time today!' +
+                 '<small>Show a grown-up so they can add it.</small></div>';
+          }
         } else {
           currentTask = t.task;
           h += '<button class="btn done" id="doneBtn"' + (b.preview ? ' disabled' : '') +
@@ -153,7 +160,15 @@
         var pct = b.plannedCount ? Math.round(100 * b.doneCount / b.plannedCount) : 0;
         h += '</div><div class="bar"><div style="width:' + pct + '%"></div></div>' +
              '<div class="count">' + b.doneCount + ' of ' + b.plannedCount + ' done' +
-             (b.plannedCount && b.doneCount === b.plannedCount ? ' 🏆 Whole week done!' : '') + '</div></div>';
+             (b.plannedCount && b.doneCount === b.plannedCount ? ' 🏆 Whole week done!' : '') + '</div>';
+        if (b.reward) {
+          var r = b.reward;
+          h += '<div class="reward">🎮 Screen time this week: ' + r.earned + ' min' +
+               (r.full ? '<small>🏆 You got the ' + r.bonus + ' minute bonus!</small>'
+                       : r.bonus ? '<small>Finish every task this week for ' + r.bonus + ' bonus minutes!</small>' : '') +
+               '</div>';
+        }
+        h += '</div>';
       }
       document.getElementById('app').innerHTML = h;
     }
